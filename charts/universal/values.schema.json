@@ -1,0 +1,280 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Universal chart values",
+  "type": "object",
+  "properties": {
+    "openshift": {"type": "boolean"},
+    "replicaCount": {"type": "integer", "minimum": 0},
+    "image": {
+      "type": "object",
+      "properties": {
+        "registry": {"type": "string"},
+        "repository": {"type": "string"},
+        "version": {"type": "string"},
+        "pullPolicy": {"type": "string", "enum": ["Always", "IfNotPresent", "Never"]}
+      }
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "minLength": 1}},
+        "required": ["name"]
+      }
+    },
+    "nameOverride": {"type": "string"},
+    "fullnameOverride": {"type": "string"},
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+        "name": {"type": "string"}
+      }
+    },
+    "rbac": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "extraClusterRoles": {"type": "array", "items": {"$ref": "#/definitions/role"}},
+        "extraClusterRoleBindings": {"type": "array", "items": {"$ref": "#/definitions/roleBinding"}},
+        "extraRoles": {"type": "array", "items": {"$ref": "#/definitions/role"}},
+        "extraRoleBindings": {"type": "array", "items": {"$ref": "#/definitions/roleBinding"}}
+      }
+    },
+    "podAnnotations": {"type": "object", "additionalProperties": {"type": "string"}},
+    "podLabels": {"type": "object", "additionalProperties": {"type": "string"}},
+    "defaultPodSecurityContext": {
+      "type": "object",
+      "properties": {"seccompProfile": {"type": "object", "properties": {"type": {"type": "string"}}}}
+    },
+    "podSecurityContext": {"type": "object"},
+    "defaultSecurityContext": {
+      "type": "object",
+      "properties": {
+        "allowPrivilegeEscalation": {"type": "boolean"},
+        "capabilities": {
+          "type": "object",
+          "properties": {"drop": {"type": "array"}}
+        },
+        "runAsNonRoot": {"type": "boolean"}
+      }
+    },
+    "securityContext": {"type": "object"},
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"]
+        },
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "targetPort": {"type": "string"},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "httpRoute": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+        "hostnames": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "parentRefs": {"type": "array", "items": {"$ref": "#/definitions/routeParent"}},
+        "rules": {"type": "array", "items": {"$ref": "#/definitions/routeRule"}}
+      },
+      "if": {
+        "required": ["create"],
+        "properties": {"create": {"const": true}}
+      },
+      "then": {
+        "required": ["hostnames"],
+        "properties": {"hostnames": {"minItems": 1}}
+      }
+    },
+    "tcpRoute": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+        "parentRefs": {"type": "array", "items": {"$ref": "#/definitions/routeParent"}},
+        "rules": {"type": "array", "items": {"$ref": "#/definitions/routeRule"}}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "limits": {"type": "object", "additionalProperties": {"type": ["string", "number"]}},
+        "requests": {"type": "object", "additionalProperties": {"type": ["string", "number"]}}
+      }
+    },
+    "startupProbe": {"type": "object"},
+    "livenessProbe": {"type": "object"},
+    "readinessProbe": {"type": "object"},
+    "persistentVolumeClaim": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "name": {"type": "string"},
+        "storageClassName": {"type": "string"},
+        "size": {"type": ["string", "number"]},
+        "mountPath": {"type": "string"}
+      }
+    },
+    "extraVolumes": {"type": "array", "items": {"type": "object"}},
+    "extraVolumeMounts": {"type": "array", "items": {"type": "object"}},
+    "initContainers": {"type": "array", "items": {"type": "object"}},
+    "tls": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "secretName": {"type": "string"},
+        "mountPath": {"type": "string"},
+        "certFile": {"type": "string"},
+        "keyFile": {"type": "string"}
+      },
+      "if": {
+        "required": ["enabled"],
+        "properties": {"enabled": {"const": true}}
+      },
+      "then": {
+        "required": ["secretName"],
+        "properties": {"secretName": {"minLength": 1}}
+      }
+    },
+    "extraArgs": {"type": "array", "items": {"type": "string"}},
+    "extraContainers": {"type": "array", "items": {"type": "object"}},
+    "nodeSelector": {"type": "object", "additionalProperties": {"type": "string"}},
+    "tolerations": {"type": "array", "items": {"type": "object"}},
+    "affinity": {"type": "object"},
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "serviceMonitor": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+            "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+            "interval": {"type": "string"},
+            "scrapeTimeout": {"type": "string"},
+            "scheme": {"type": "string", "enum": ["", "http", "https"]},
+            "tlsConfig": {"type": "object"},
+            "relabelings": {"type": "array", "items": {"type": "object"}},
+            "metricRelabelings": {"type": "array", "items": {"type": "object"}}
+          }
+        },
+        "prometheusRule": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+            "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+            "defaultRules": {
+              "type": "object",
+              "properties": {"enabled": {"type": "boolean"}}
+            },
+            "additionalRules": {"type": "array", "items": {"type": "object"}}
+          }
+        }
+      }
+    },
+    "useConfigFile": {"type": "boolean"},
+    "configFilePath": {"type": "string"},
+    "config": {"type": "object"},
+    "extraConfig": {"type": "object"},
+    "externalSecret": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "secretStoreRef": {
+          "type": "object",
+          "properties": {"name": {"type": "string"}, "kind": {"type": "string"}}
+        },
+        "decodingStrategy": {"enum": ["None", "Base64", "Base64URL", "Auto"]},
+        "useTemplateEngine": {"type": "boolean"},
+        "mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "secretKey": {"type": "string", "minLength": 1},
+              "remoteRef": {
+                "type": "object",
+                "properties": {
+                  "key": {"type": "string", "minLength": 1},
+                  "property": {"type": "string"},
+                  "decodingStrategy": {"enum": ["None", "Base64", "Base64URL", "Auto"]}
+                },
+                "required": ["key"]
+              },
+              "templateString": {"type": "string"}
+            },
+            "required": ["secretKey", "remoteRef"]
+          }
+        },
+        "dataFrom": {"type": "array", "items": {"type": "object"}}
+      }
+    }
+  },
+  "definitions": {
+    "routeParent": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string"},
+        "sectionName": {"type": "string"}
+      },
+      "required": ["name"]
+    },
+    "routeRule": {
+      "type": "object",
+      "properties": {
+        "backendRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "namespace": {"type": "string"},
+              "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+            },
+            "required": ["name", "port"]
+          }
+        },
+        "matches": {"type": "array", "items": {"type": "object"}}
+      },
+      "required": ["backendRefs"]
+    },
+    "role": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string"},
+        "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+        "rules": {"type": "array", "items": {"type": "object"}}
+      },
+      "required": ["name", "rules"]
+    },
+    "roleBinding": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string"},
+        "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+        "roleRef": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "kind": {"type": "string"},
+            "external": {"type": "boolean"}
+          },
+          "required": ["name"]
+        },
+        "subjects": {"type": "array", "items": {"type": "object"}}
+      },
+      "required": ["name", "roleRef"]
+    }
+  }
+}
